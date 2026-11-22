@@ -1,9 +1,13 @@
 import express from "express";
 import "dotenv/config";
 import { MongoClient } from "mongodb";
+import cors from "cors";
 
 const app = express();
 const port = 8000;
+
+app.use(cors());
+app.use(express.json());
 
 const client = new MongoClient(process.env.MONGODB_URI);
 
@@ -17,7 +21,19 @@ export async function connectToMongoDB() {
   }
 }
 
-connectToMongoDB();
+const mongoClient = await connectToMongoDB();
+const db = mongoClient.db("studio-space");
+const studioCollection = db.collection("studios");
+
+// http://localhost:8000/add-studio
+
+app.post("/add-studio", async (req, res) => {
+  const data = req.body;
+  const result = await studioCollection.insertOne(data);
+  console.log(result);
+
+  res.send(result);
+});
 
 app.get("/", (req, res) => {
   res.send("Hello iqbal!");
