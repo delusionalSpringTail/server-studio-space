@@ -27,11 +27,17 @@ const studioCollection = db.collection("studios");
 
 // http://localhost:8000/add-studio
 
+// getting the data from frontend
 app.post("/add-studio", async (req, res) => {
   const data = req.body;
   const result = await studioCollection.insertOne(data);
   console.log(result);
 
+  res.send(result);
+});
+
+app.get("/studios", async (req, res) => {
+  const result = await studioCollection.find().toArray();
   res.send(result);
 });
 
