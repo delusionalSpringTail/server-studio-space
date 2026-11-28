@@ -36,13 +36,14 @@ app.post("/add-studio", async (req, res) => {
   res.send(result);
 });
 
+// store all the data from mongodb
 app.get("/studios", async (req, res) => {
   const result = await studioCollection.find().toArray();
   res.send(result);
 });
 
 app.get("/", (req, res) => {
-  res.send("Hello iqbal!");
+  res.send("Hello backend!");
 });
 
 app.listen(port, () => {
