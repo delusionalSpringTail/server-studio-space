@@ -97,6 +97,12 @@ app.delete("/studio/:id", async (req, res) => {
   res.send(result);
 });
 
+app.delete("/booking/:id", async (req, res) => {
+  const { id } = req.params;
+  const result = await bookingsCollection.deleteOne({ _id: new ObjectId(id) });
+  res.send(result);
+});
+
 app.get("/", (req, res) => {
   res.send("Hello backend!");
 });
