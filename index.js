@@ -24,6 +24,7 @@ export async function connectToMongoDB() {
 const mongoClient = await connectToMongoDB();
 const db = mongoClient.db("studio-space");
 const studioCollection = db.collection("studios");
+const bookingsCollection = db.collection("bookings");
 
 // http://localhost:8000/add-studio
 
@@ -39,6 +40,13 @@ app.post("/add-studio", async (req, res) => {
 // store all the data from mongodb
 app.get("/studios", async (req, res) => {
   const result = await studioCollection.find().toArray();
+  res.send(result);
+});
+
+// getting booking data
+app.post("/booking", async (req, res) => {
+  const data = req.body;
+  const result = await bookingsCollection.insertOne(data);
   res.send(result);
 });
 
