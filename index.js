@@ -2,6 +2,7 @@ import express from "express";
 import "dotenv/config";
 import { MongoClient, ObjectId } from "mongodb";
 import cors from "cors";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const app = express();
 const port = 8000;
@@ -26,14 +27,35 @@ const db = mongoClient.db("studio-space");
 const studioCollection = db.collection("studios");
 const bookingsCollection = db.collection("bookings");
 
+const verifyToken = async(req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) {
+    return res.status(401).send({ msg: "Unauthorizad!" });
+  }
+  const token = authHeader.split(" ")[1];
+  if (!token) {
+    return res.status(401).send({ msg: "Unauthorizad!" });
+  }
+  
+  const JWKS = createRemoteJWKSet(new URL(`http://localhost:3000/api/auth/jwks`))
+  
+  
+  try{
+    const {payload} = await jwtVerify(token,JWKS)
+    next();
+    
+  }catch(error){
+    
+    return res.status(500).send({ msg: "Server Error!" });
+  }
+};
+
 // http://localhost:8000/add-studio
 
 // getting the data from frontend
 app.post("/add-studio", async (req, res) => {
   const data = req.body;
   const result = await studioCollection.insertOne(data);
-  // console.log(result);
-
   res.send(result);
 });
 
@@ -65,7 +87,7 @@ app.get("/booking/:email", async (req, res) => {
 });
 
 // find single data based on id
-app.get("/studio/id/:id", async (req, res) => {
+app.get("/studio/id/:id", verifyToken, async (req, res) => {
   const { id } = req.params;
   const result = await studioCollection.findOne({ _id: new ObjectId(id) });
   res.send(result);
