@@ -1,6 +1,6 @@
 import express from "express";
 import "dotenv/config";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import cors from "cors";
 
 const app = express();
@@ -41,6 +41,14 @@ app.get("/studios", async (req, res) => {
   const result = await studioCollection.find().toArray();
   res.send(result);
 });
+
+app.get("/studio/id/:id", async (req, res) => {
+  const { id } = req.params;
+  const result = await studioCollection.findOne({ _id: new ObjectId(id) });
+  res.send(result);
+});
+
+
 
 app.get("/", (req, res) => {
   res.send("Hello backend!");
