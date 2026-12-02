@@ -48,7 +48,12 @@ app.get("/studio/id/:id", async (req, res) => {
   res.send(result);
 });
 
-
+app.get("/studio/email/:email", async (req, res) => {
+  const { email } = req.params;
+  const query = {hostEmail: email}
+  const result = await studioCollection.find(query).toArray();
+  res.send(result);
+});
 
 app.get("/", (req, res) => {
   res.send("Hello backend!");
