@@ -43,12 +43,18 @@ app.get("/studios", async (req, res) => {
   res.send(result);
 });
 
-// getting booking data
+// getting booking data from frontend
 app.post("/booking", async (req, res) => {
   const data = req.body;
   const result = await bookingsCollection.insertOne(data);
   res.send(result);
 });
+
+// mongodb to server
+app.get("/booking",async(req,res)=>{
+  const result = await bookingsCollection.find().toArray()
+  res.send(result)
+})
 
 // find single data based on id
 app.get("/studio/id/:id", async (req, res) => {
