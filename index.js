@@ -42,16 +42,30 @@ app.get("/studios", async (req, res) => {
   res.send(result);
 });
 
+// find single data based on id
 app.get("/studio/id/:id", async (req, res) => {
   const { id } = req.params;
   const result = await studioCollection.findOne({ _id: new ObjectId(id) });
   res.send(result);
 });
 
+// find data based on email
 app.get("/studio/email/:email", async (req, res) => {
   const { email } = req.params;
-  const query = {hostEmail: email}
+  const query = { hostEmail: email };
   const result = await studioCollection.find(query).toArray();
+  res.send(result);
+});
+
+
+// update a single data in database
+app.patch("/studio/:id", async (req, res) => {
+  const { id } = req.params;
+  const updatedData = req.body;
+  const result = await studioCollection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: updatedData },
+  );
   res.send(result);
 });
 
