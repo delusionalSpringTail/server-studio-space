@@ -51,10 +51,18 @@ app.post("/booking", async (req, res) => {
 });
 
 // mongodb to server
-app.get("/booking",async(req,res)=>{
-  const result = await bookingsCollection.find().toArray()
-  res.send(result)
-})
+app.get("/booking", async (req, res) => {
+  const result = await bookingsCollection.find().toArray();
+  res.send(result);
+});
+
+// filter booking data by email
+app.get("/booking/:email", async (req, res) => {
+  const { email } = req.params;
+  const query = { guestEmail: email };
+  const result = await bookingsCollection.find(query).toArray();
+  res.send(result);
+});
 
 // find single data based on id
 app.get("/studio/id/:id", async (req, res) => {
