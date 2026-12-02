@@ -31,7 +31,7 @@ const studioCollection = db.collection("studios");
 app.post("/add-studio", async (req, res) => {
   const data = req.body;
   const result = await studioCollection.insertOne(data);
-  console.log(result);
+  // console.log(result);
 
   res.send(result);
 });
@@ -57,7 +57,6 @@ app.get("/studio/email/:email", async (req, res) => {
   res.send(result);
 });
 
-
 // update a single data in database
 app.patch("/studio/:id", async (req, res) => {
   const { id } = req.params;
@@ -66,6 +65,13 @@ app.patch("/studio/:id", async (req, res) => {
     { _id: new ObjectId(id) },
     { $set: updatedData },
   );
+  res.send(result);
+});
+
+// delete single data from database
+app.delete("/studio/:id", async (req, res) => {
+  const { id } = req.params;
+  const result = await studioCollection.deleteOne({ _id: new ObjectId(id) });
   res.send(result);
 });
 
