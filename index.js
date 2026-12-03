@@ -27,7 +27,7 @@ const db = mongoClient.db("studio-space");
 const studioCollection = db.collection("studios");
 const bookingsCollection = db.collection("bookings");
 
-const verifyToken = async(req, res, next) => {
+const verifyToken = async (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader) {
     return res.status(401).send({ msg: "Unauthorizad!" });
@@ -36,16 +36,15 @@ const verifyToken = async(req, res, next) => {
   if (!token) {
     return res.status(401).send({ msg: "Unauthorizad!" });
   }
-  
-  const JWKS = createRemoteJWKSet(new URL(`http://localhost:3000/api/auth/jwks`))
-  
-  
-  try{
-    const {payload} = await jwtVerify(token,JWKS)
+
+  const JWKS = createRemoteJWKSet(
+    new URL(`${process.env.CLIENT_URL}/api/auth/jwks`),
+  );
+
+  try {
+    const { payload } = await jwtVerify(token, JWKS);
     next();
-    
-  }catch(error){
-    
+  } catch (error) {
     return res.status(500).send({ msg: "Server Error!" });
   }
 };
@@ -53,7 +52,7 @@ const verifyToken = async(req, res, next) => {
 // http://localhost:8000/add-studio
 
 // getting the data from frontend
-app.post("/add-studio", async (req, res) => {
+app.post("/add-studio", verifyToken, async (req, res) => {
   const data = req.body;
   const result = await studioCollection.insertOne(data);
   res.send(result);
@@ -66,7 +65,7 @@ app.get("/studios", async (req, res) => {
 });
 
 // getting booking data from frontend
-app.post("/booking", async (req, res) => {
+app.post("/booking", verifyToken, async (req, res) => {
   const data = req.body;
   const result = await bookingsCollection.insertOne(data);
   res.send(result);
@@ -87,7 +86,7 @@ app.get("/booking/:email", async (req, res) => {
 });
 
 // find single data based on id
-app.get("/studio/id/:id", verifyToken, async (req, res) => {
+app.get("/studio/id/:id", async (req, res) => {
   const { id } = req.params;
   const result = await studioCollection.findOne({ _id: new ObjectId(id) });
   res.send(result);
@@ -113,7 +112,7 @@ app.patch("/studio/:id", async (req, res) => {
 });
 
 // delete single data from database
-app.delete("/studio/:id", async (req, res) => {
+app.delete("/studio/:id", verifyToken, async (req, res) => {
   const { id } = req.params;
   const result = await studioCollection.deleteOne({ _id: new ObjectId(id) });
   res.send(result);
@@ -132,3 +131,5 @@ app.get("/", (req, res) => {
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
+
+export default app;
